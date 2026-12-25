@@ -1,10 +1,12 @@
 # Parallax
 
-Admission-style physics problems you can test. Work out the answer, type it in, then watch what really happens.
+Physics and chemistry in 3D, in your browser: 40 experiments and 28 problems.
 
-There are 28 problems on motion, forces, energy, waves, fluids and heat, electricity, light and atoms. Each has numbers you can change, a 3D scene, a live graph and the full working, in English and in Bangla (*parallax* is Bangla for "look").
+**Experiments** are things to play with. Bend light round a black hole, collide two galaxies, draw sound with sand, melt a crystal atom by atom, send a quantum wave through two slits, start a chain reaction, titrate an acid, unzip DNA.
 
-In some problems your own answer is tried out. Start a block on a loop from too low and it falls off. Take a banked bend too fast and the car slides over the edge.
+**Problems** are written in the style of university admission tests. Work out the answer, type it in, then watch what really happens. In some of them your own answer is tried out: start a block on a loop from too low and it falls off.
+
+Everything is in English and Bangla.
 
 ## Run it
 
@@ -15,10 +17,14 @@ npm run dev
 
 `npm test` runs the checks and `npm run build` makes a static site in `dist`.
 
-The simulations are written in Rust, in `core/`, and compiled to WebAssembly. The compiled file is included, so Rust is only needed to change it: install Rust with the `wasm32-unknown-unknown` target, then `npm run core`.
+The heavy sums are written in Rust, in `core/`, and compiled to WebAssembly: stars, atoms, water waves, air flow, reactions and Schrödinger's equation. The compiled file is included, so Rust is only needed to change it. Install Rust with the `wasm32-unknown-unknown` target, then `npm run core`.
 
-## How the answers are checked
+## How it is checked
 
-The simulations never use the textbook formula. They step forces, fields, 3,000 bouncing gas atoms or refracted rays forward in time and measure the result. The tests run every problem with random numbers and compare that measurement with the formula. All but one agree closely. The gas can be up to about 2.5% out, because it has so few atoms.
+The problem simulations never use the textbook formula. They step forces, fields, gas atoms or light rays forward in time and measure the result. The tests run every problem with random numbers and compare the two. All but one agree closely. The gas can be up to about 2.5% out, because it has only 3,000 atoms.
 
-The problems are written in the style of admission tests. None is copied from a real paper.
+The experiments are tested against known results too, such as the beat of the whirls behind a post and the energy levels of hydrogen. Each page says at the bottom what it leaves out.
+
+## Adding an experiment
+
+Each one is a single entry in `src/labs/`. Add its notes in `src/labs/notes.ts`, then open `/shots.html?ids=<id>&save` while the dev server runs to make its picture.

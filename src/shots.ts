@@ -3,6 +3,7 @@ import '@fontsource-variable/source-sans-3';
 import { Kit } from './kit';
 import { core, floats, open, state } from './model/core';
 import { PROBLEMS } from './model/problems';
+import { LABS } from './labs';
 import { SCENES } from './scenes';
 import { Stage } from './stage';
 const q = new URLSearchParams(location.search), want = q.get('ids')?.split(','), at = +(q.get('at') ?? 0.62), save = q.has('save'), grid = document.getElementById('g')!, host = document.getElementById('v')!;
@@ -15,6 +16,13 @@ for (const p of PROBLEMS.filter(p => !want || want.includes(p.id))) {
     for (let i = 0; i <= 90; i++) { const s = state(); sc.tick({ t: s.t, x: s.x, field: floats(core.field(), 9000), speeds: floats(core.speeds(), 9000), done: s.done, got: s.got, trace: s.trace }, 3 + i / 40); kit.tick(3 + i / 40, 1 / 40); if (i < 90) core.step(chunk, p.h); }
     await put(p.id, st.still(720, 450)); kit.clear(); st.dispose();
   } catch (e) { grid.append(`${p.id}: ${e}`); console.error(p.id, e); }
+  await new Promise(r => setTimeout(r));
+}
+for (const l of LABS.filter(l => !want || want.includes(l.id))) {
+  try {
+    const st = new Stage(host); cancelAnimationFrame((st as unknown as { raf: number }).raf); st.setMood(l.mood); st.shade(l.shade ?? 14, ...l.look); st.see(l.eye, l.look, { fov: l.fov, low: true, near: 0.1, far: 200 }); const kit = new Kit(st), run = l.make(kit, Object.fromEntries(l.ctl.map(c => [c.id, c.value]))), n = Math.round((l.warm ?? 3) * 30), t0 = performance.now(); for (let i = 1; i <= n; i++) { run.tick(1 / 30, i / 30); kit.tick(i / 30, 1 / 30); } const ms = (performance.now() - t0) / n;
+    await put(l.id, st.still(720, 450)); grid.append(`${ms.toFixed(1)} ms ${run.read?.().map(r => `${r[0].en}: ${r[1]}`).join(', ') ?? ''}`); kit.clear(); st.dispose();
+  } catch (e) { grid.append(`${l.id}: ${e}`); console.error(l.id, e); }
   await new Promise(r => setTimeout(r));
 }
 document.title = 'Shots done';

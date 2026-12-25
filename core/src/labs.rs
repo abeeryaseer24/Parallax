@@ -37,7 +37,7 @@ const CX: [i32; 9] = [0, 1, 0, -1, 0, 1, -1, -1, 1]; const CY: [i32; 9] = [0, 0,
 one!(TUNNEL, Tunnel, tun);
 fn eq(q: usize, r: f32, x: f32, y: f32) -> f32 { let c = CX[q] as f32 * x + CY[q] as f32 * y; WT[q] * r * (1.0 + 3.0 * c + 4.5 * c * c - 1.5 * (x * x + y * y)) }
 #[no_mangle] pub extern "C" fn tun_open(w: usize, h: usize, smoke: usize, lanes: usize, u0: f32) { let n = w * h; let st = n + 419; let mut f = vec![0.0; st * 9]; // an uneven gap keeps the nine arrays from fighting over the same cache lines
-    for i in 0..n { let k = ((i / w) as f32 * 0.21).sin() * 0.002; for q in 0..9 { f[q * st + i] = eq(q, 1.0, u0, k); } } let mut r = Rng(77); let dye = (0..smoke).flat_map(|i| { let _ = i; [r.f() * w as f32, ((r.f() * lanes as f32).floor() + 0.5) / lanes as f32 * h as f32] }).collect(); *tun() = Tunnel { w, h, g: f.clone(), f, u: vec![0.0; n * 3], solid: vec![0; n], calm: vec![1; n], dye, force: [0.0; 2], rng: 5, lanes }; }
+    for i in 0..n { let k = ((i / w) as f32 * 0.21).sin() * 0.002 + if (i % w) > w / 5 && (i % w) < w / 3 { 0.018 } else { 0.0 }; for q in 0..9 { f[q * st + i] = eq(q, 1.0, u0, k); } } let mut r = Rng(77); let dye = (0..smoke).flat_map(|i| { let _ = i; [r.f() * w as f32, ((r.f() * lanes as f32).floor() + 0.5) / lanes as f32 * h as f32] }).collect(); *tun() = Tunnel { w, h, g: f.clone(), f, u: vec![0.0; n * 3], solid: vec![0; n], calm: vec![1; n], dye, force: [0.0; 2], rng: 5, lanes }; }
 #[no_mangle] pub extern "C" fn tun_solid() -> *mut u8 { tun().solid.as_mut_ptr() }
 #[no_mangle] pub extern "C" fn tun_u() -> *const f32 { tun().u.as_ptr() }
 #[no_mangle] pub extern "C" fn tun_dye() -> *const f32 { tun().dye.as_ptr() }
