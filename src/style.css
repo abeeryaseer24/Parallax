@@ -1,0 +1,16 @@
+/* The purple of IUT's Business and Technology Management department. */
+:root { --head: #643079; --on: #fff; --deep: #360f46; --on-deep: #fff; --fill: #643079; --on-fill: #fff; --name: #4c2260; --link: #6a2d84; }
+body, button, input, select { font-family: 'Source Sans 3 Variable', 'Noto Sans Bengali Variable', sans-serif; }
+.tool.lab { grid-template-columns: minmax(0, 1fr) 470px; }
+.lab .stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #fff; } .view { position: relative; min-height: 0; min-width: 0; overflow: hidden; background: #dfe0e4; } .view canvas { width: 100%; height: 100%; touch-action: none; }
+.bar { border-top: 1px solid #c9c9c9; padding: 8px 24px 10px; display: grid; gap: 6px; } .bar .row { gap: 8px 18px; } .bar .choice { display: flex; align-items: center; gap: 8px; } .bar .choice .name { margin: 0; } .bar .choice button { min-height: 34px; padding: 3px 10px; } .bar .btn { min-height: 34px; min-width: 96px; }
+.graph { display: block; width: 100%; height: 104px; }
+.result { position: absolute; left: 0; top: 0; background: rgba(255, 255, 255, .94); padding: 8px 18px 9px 24px; font-size: 18px; max-width: 84%; } .result b { font-size: 24px; font-weight: 600; margin-right: 10px; }
+.lab .panel { gap: 15px; }
+.set { list-style: none; margin: 0 -24px; padding: 0; border-bottom: 1px solid #c9c9c9; } .set button { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #dedede; padding: 8px 24px; font-size: 17.5px; min-height: 0; } .set li:first-child button { border-top: 0; } .set button:hover { background: #ededed; } .set [aria-current=true], .set [aria-current=true]:hover { background: var(--fill); color: #fff; font-weight: 600; } .set span { font-weight: 400; }
+.asks { font-size: 20px; line-height: 1.45; margin: 0; color: #111; }
+.answer { display: grid; gap: 8px; border-top: 1px solid #222; border-bottom: 1px solid #222; padding: 14px 0; } .answer label { font-weight: 600; } .answer .in { display: flex; align-items: center; gap: 10px; } .answer input { width: 150px; font-size: 22px; padding: 6px 10px; border: 1px solid #6f6f6f; border-radius: 0; background: #fff; color: #111; } .answer .in span { font-size: 19px; } .answer p { margin: 0; }
+.steps { margin: 6px 0 0; padding: 0; list-style: none; font-size: 18px; } .steps li { padding: 6px 0; border-top: 1px solid #dedede; }
+@media (max-width: 1100px) { .tool.lab { grid-template-columns: minmax(0, 1fr) 400px; } }
+@media (max-width: 860px) { .tool.lab { grid-template-columns: minmax(0, 1fr); } .lab .stage { height: auto; min-height: 0; } .view { height: 46dvh; } .bar { padding: 8px 16px 10px; } .result { padding-left: 14px; font-size: 16px; } .set { margin: 0 -16px; } .set button { padding: 9px 16px; } }
+.result:has(b:only-child:empty) { display: none; }
