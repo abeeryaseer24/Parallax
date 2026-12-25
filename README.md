@@ -1,8 +1,8 @@
-# Dekho
+# Parallax
 
 Admission-style physics problems you can test. Work out the answer, type it in, then watch what really happens.
 
-There are 28 problems on motion, forces, energy, waves, fluids and heat, electricity, light and atoms. Each has numbers you can change, a 3D scene, a live graph and the full working, in English and in Bangla (*dekho* is Bangla for "look").
+There are 28 problems on motion, forces, energy, waves, fluids and heat, electricity, light and atoms. Each has numbers you can change, a 3D scene, a live graph and the full working, in English and in Bangla (*parallax* is Bangla for "look").
 
 In some problems your own answer is tried out. Start a block on a loop from too low and it falls off. Take a banked bend too fast and the car slides over the edge.
 

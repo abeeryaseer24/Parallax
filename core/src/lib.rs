@@ -1,5 +1,6 @@
 //! Every problem as a small simulation. None of them knows the textbook formula: they step forces, fields and rays, and report what happened.
 use core::ptr::addr_of_mut;
+mod labs;
 const G: f64 = 9.8;
 struct Sim { kind: u32, p: [f64; 8], x: [f64; 24], t: f64, done: bool, got: f64, verdict: f64, trace: f64, field: Vec<f32>, vel: Vec<f32>, out: [f64; 32], seed: u32 }
 static mut S: Option<Sim> = None;
