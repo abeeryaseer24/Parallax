@@ -1,12 +1,14 @@
 # Parallax
 
-Physics and chemistry in 3D, in your browser: 101 experiments.
+Physics and chemistry in 3D, in your browser: 151 experiments.
 
 Open it: https://abeeryaseer24.github.io/Parallax/
 
 **The classics**, each shown in its ideal form: the pendulum, Newton's three laws, elastic and inelastic collisions, projectiles, circular motion, Young's double slit, lenses and mirrors, standing waves, the gas laws, Carnot's engine, Bernoulli, capacitors, induction, motors and transformers, the photoelectric effect, Bohr's atom, bonding, equilibrium, electrolysis and many more.
 
-**The unusual ones**: bend light round a black hole, collide two galaxies, draw sound with sand, melt a crystal atom by atom, send a quantum wave through two slits, start a chain reaction, unzip DNA.
+**The unusual ones**: bend light round a black hole, collide two galaxies, draw sound with sand, melt a crystal atom by atom, send a quantum wave through two slits, start a chain reaction, unzip DNA, break the sound barrier, make golden rain, build a buckyball.
+
+The scene fills the page. Labels, the graph and the worked numbers can each be switched on or off, and the page remembers your choice.
 
 You can change every number, with a slider or by typing your own. Whatever else is assumed is listed beside it. The formula under the scene is filled in with your values as it runs.
 
