@@ -1,10 +1,14 @@
 # Parallax
 
-Physics and chemistry in 3D, in your browser: 40 experiments and 28 problems.
+Physics and chemistry in 3D, in your browser: 101 experiments.
 
-**Experiments** are things to play with. Bend light round a black hole, collide two galaxies, draw sound with sand, melt a crystal atom by atom, send a quantum wave through two slits, start a chain reaction, titrate an acid, unzip DNA.
+Open it: https://abeeryaseer24.github.io/Parallax/
 
-**Problems** are written in the style of university admission tests. Work out the answer, type it in, then watch what really happens. In some of them your own answer is tried out: start a block on a loop from too low and it falls off.
+**The classics**, each shown in its ideal form: the pendulum, Newton's three laws, elastic and inelastic collisions, projectiles, circular motion, Young's double slit, lenses and mirrors, standing waves, the gas laws, Carnot's engine, Bernoulli, capacitors, induction, motors and transformers, the photoelectric effect, Bohr's atom, bonding, equilibrium, electrolysis and many more.
+
+**The unusual ones**: bend light round a black hole, collide two galaxies, draw sound with sand, melt a crystal atom by atom, send a quantum wave through two slits, start a chain reaction, unzip DNA.
+
+You can change every number, with a slider or by typing your own. Whatever else is assumed is listed beside it. The formula under the scene is filled in with your values as it runs.
 
 Everything is in English and Bangla.
 
@@ -21,10 +25,8 @@ The heavy sums are written in Rust, in `core/`, and compiled to WebAssembly: sta
 
 ## How it is checked
 
-The problem simulations never use the textbook formula. They step forces, fields, gas atoms or light rays forward in time and measure the result. The tests run every problem with random numbers and compare the two. All but one agree closely. The gas can be up to about 2.5% out, because it has only 3,000 atoms.
-
-The experiments are tested against known results too, such as the beat of the whirls behind a post and the energy levels of hydrogen. Each page says at the bottom what it leaves out.
+The heavy experiments are tested against known results, such as the beat of the whirls behind a post and the energy levels of hydrogen. The classics follow their laws exactly, with the simplifications written on the page.
 
 ## Adding an experiment
 
-Each one is a single entry in `src/labs/`. Add its notes in `src/labs/notes.ts`, then open `/shots.html?ids=<id>&save` while the dev server runs to make its picture.
+Each one is a single entry in `src/labs/`. `src/board.ts` has the arrows, labels, formula strip and graph. Open `/shots.html?ids=<id>&save` while the dev server runs to make its picture.
