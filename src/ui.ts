@@ -27,6 +27,14 @@ export function slider(o: { label: string; min: number; max: number; step: numbe
   paint();
   return { el: h('div', { class: 'slider' }, h('label', { for: id }, o.label), out, inp), set: v => { inp.value = String(v); paint(); }, get: () => +inp.value };
 }
+/** A slider with a box beside it for typing an exact number. */
+export function dial(o: { label: string; unit: string; min: number; max: number; step: number; value: number; between: (a: string, b: string) => string; on: (v: number) => void }) {
+  const id = `f${++ids}`, inp = h('input', { type: 'range', id, min: o.min, max: o.max, step: o.step, value: o.value, 'aria-valuetext': `${o.value}${o.unit}` }), box = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': `${o.label}${o.unit ? `,${o.unit}` : ''}`, value: o.value }), err = h('small', { role: 'status', hidden: true }), tidy = (v: number) => String(+v.toPrecision(6));
+  const paint = (v: number) => { inp.value = String(v); inp.setAttribute('aria-valuetext', tidy(v) + o.unit); inp.style.setProperty('--p', `${((v - o.min) / (o.max - o.min)) * 100}%`); };
+  const read = () => { const v = +box.value.trim().replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/[−–]/, '-').replace(',', '.'), ok = box.value.trim() !== '' && Number.isFinite(v) && v >= o.min - 1e-9 && v <= o.max + 1e-9; err.hidden = ok; box.setAttribute('aria-invalid', String(!ok)); if (!ok) err.textContent = o.between(tidy(o.min), tidy(o.max)); return ok ? v : null; };
+  inp.addEventListener('input', () => { box.value = tidy(+inp.value); err.hidden = true; box.setAttribute('aria-invalid', 'false'); paint(+inp.value); o.on(+inp.value); }); box.addEventListener('input', () => { const v = read(); if (v !== null) { paint(v); o.on(v); } }); box.addEventListener('focus', () => box.select()); paint(o.value);
+  return { el: h('div', { class: 'slider dial' }, h('label', { for: id }, o.label), h('span', { class: 'box' }, box, h('span', null, o.unit.trim())), inp, err), set: (v: number) => { box.value = tidy(v); err.hidden = true; box.setAttribute('aria-invalid', 'false'); paint(v); } };
+}
 export interface Choice<V extends string> { el: HTMLElement; set(v: V): void }
 /** A row of buttons where exactly one is on. */
 export function choice<V extends string>(label: string, options: readonly (readonly [V, string])[], value: V, on: (v: V) => void): Choice<V> {

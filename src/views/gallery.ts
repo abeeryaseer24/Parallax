@@ -5,13 +5,12 @@ import { lang, say } from '../lang';
 import { GROUPS, ITEMS, type Item } from '../model/catalog';
 import { Stage } from '../stage';
 import { fill, h } from '../ui';
-const bn = +(lang === 'bn'), W = { find: ['Find something', 'কিছু খোঁজো'], none: ['Nothing matches that. Try a shorter word, such as “light” or “atom”.', 'কিছু মেলেনি। ছোট শব্দ চেষ্টা করো, যেমন “আলো”।'], problem: ['Problem', 'সমস্যা'], open: ['Open this one', 'এটি খোলো'], all: ['Everything', 'সবকিছু'] };
-export const done = (): Record<string, 1> => { try { return JSON.parse(localStorage.getItem('parallax.done') ?? '{}'); } catch { return {}; } };
-const card = (i: Item, d: Record<string, 1>) => h('li', null, h('a', { href: `#${i.id}` }, h('img', { src: `./shots/${i.id}.webp`, alt: '', width: 720, height: 450, loading: 'lazy', decoding: 'async' }), h('span', null, say(i.title)), i.problem ? h('small', null, d[i.id] ? (bn ? 'সমাধান হয়েছে' : 'Solved') : W.problem[bn]) : null));
+const bn = +(lang === 'bn'), W = { find: ['Find something', 'কিছু খোঁজো'], none: ['Nothing matches that. Try a shorter word, such as “light” or “atom”.', 'কিছু মেলেনি। ছোট শব্দ চেষ্টা করো, যেমন “আলো”।'], open: ['Open this one', 'এটি খোলো'], all: ['Everything', 'সবকিছু'] };
+const card = (i: Item) => h('li', null, h('a', { href: `#${i.id}` }, h('img', { src: `./shots/${i.id}.webp`, alt: '', width: 720, height: 450, loading: 'lazy', decoding: 'async' }), h('span', null, say(i.title))));
 /** The front page and each group's page: real pictures of every scene. The front page has one running live on top. */
 export const gallery = (group?: string): View => (_stage, _panel, tool) => {
-  tool.className = 'tool gallery'; const d = done(), grid = h('div', { class: 'shelves' }), mine = ITEMS.filter(i => !group || i.group === group);
-  const draw = (q = '') => { const w = q.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = mine.filter(i => w.every(x => i.words.includes(x))); fill(grid, hit.length ? GROUPS.filter(g => hit.some(i => i.group === g.id)).map(g => h('section', null, h('h2', null, group ? say(g.name) : h('a', { href: `#${g.id}` }, say(g.name))), h('ul', null, hit.filter(i => i.group === g.id).map(i => card(i, d))))) : h('p', { class: 'none' }, W.none[bn])); };
+  tool.className = 'tool gallery'; const grid = h('div', { class: 'shelves' }), mine = ITEMS.filter(i => !group || i.group === group);
+  const draw = (q = '') => { const w = q.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = mine.filter(i => w.every(x => i.words.includes(x))); fill(grid, hit.length ? GROUPS.filter(g => hit.some(i => i.group === g.id)).map(g => h('section', null, h('h2', null, group ? say(g.name) : h('a', { href: `#${g.id}` }, say(g.name))), h('ul', null, hit.filter(i => i.group === g.id).map(i => card(i))))) : h('p', { class: 'none' }, W.none[bn])); };
   let st: Stage | null = null, kit: Kit | null = null;
   if (!group) {
     const lab = LABS.find(l => l.id === 'blackhole')!, view = h('div', { class: 'view live' }), inp = h('input', { type: 'search', id: 'find', autocomplete: 'off', oninput: () => draw(inp.value) });

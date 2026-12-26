@@ -1,27 +1,16 @@
 /* Development only: draws every scene part-way through its run and saves the pictures used on the home page. */
 import '@fontsource-variable/source-sans-3';
+import { page, place, wipe } from './board';
 import { Kit } from './kit';
-import { core, floats, open, state } from './model/core';
-import { PROBLEMS } from './model/problems';
 import { LABS } from './labs';
-import { SCENES } from './scenes';
 import { Stage } from './stage';
 const q = new URLSearchParams(location.search), want = q.get('ids')?.split(','), at = +(q.get('at') ?? 0.62), save = q.has('save'), grid = document.getElementById('g')!, host = document.getElementById('v')!;
 await document.fonts.load('600 40px "Source Sans 3 Variable"');
 const put = async (id: string, src: string) => { const i = new Image(); i.src = src; i.title = id; const f = document.createElement('figure'); f.style.margin = '0'; f.append(i, id); grid.append(f); if (save) await fetch(`/__shot?id=${id}`, { method: 'POST', body: src }); };
-for (const p of PROBLEMS.filter(p => !want || want.includes(p.id))) {
-  try {
-    const st = new Stage(host); cancelAnimationFrame((st as unknown as { raf: number }).raf); const v = p.given.map(g => g.value), t = p.answer(v), kit = new Kit(st, 'Your answer'), sc = SCENES[p.id](kit, v, null, t);
-    st.setMood(sc.mood); st.shade(sc.shade ?? 16, ...sc.look); st.see(sc.eye, sc.look, { fov: sc.fov }); open(p.kind, v, t); const n = Math.max(1, Math.round((p.rate * 0.02) / p.h)); let total = 0; for (let i = 0; i < 6000; i++) { core.step(n, p.h); total = state().t; if (state().done) break; } open(p.kind, v, t); const chunk = Math.max(1, Math.round((total * at) / 90 / p.h));
-    for (let i = 0; i <= 90; i++) { const s = state(); sc.tick({ t: s.t, x: s.x, field: floats(core.field(), 9000), speeds: floats(core.speeds(), 9000), done: s.done, got: s.got, trace: s.trace }, 3 + i / 40); kit.tick(3 + i / 40, 1 / 40); if (i < 90) core.step(chunk, p.h); }
-    await put(p.id, st.still(720, 450)); kit.clear(); st.dispose();
-  } catch (e) { grid.append(`${p.id}: ${e}`); console.error(p.id, e); }
-  await new Promise(r => setTimeout(r));
-}
 for (const l of LABS.filter(l => !want || want.includes(l.id))) {
   try {
-    const st = new Stage(host); cancelAnimationFrame((st as unknown as { raf: number }).raf); st.setMood(l.mood); st.shade(l.shade ?? 14, ...l.look); st.see(l.eye, l.look, { fov: l.fov, low: true, near: 0.1, far: 200 }); const kit = new Kit(st), run = l.make(kit, Object.fromEntries(l.ctl.map(c => [c.id, c.value]))), n = Math.round((l.warm ?? 3) * 30), t0 = performance.now(); for (let i = 1; i <= n; i++) { run.tick(1 / 30, i / 30); kit.tick(i / 30, 1 / 30); } const ms = (performance.now() - t0) / n;
-    await put(l.id, st.still(720, 450)); grid.append(`${ms.toFixed(1)} ms ${run.read?.().map(r => `${r[0].en}: ${r[1]}`).join(', ') ?? ''}`); kit.clear(); st.dispose();
+    const st = new Stage(host); cancelAnimationFrame((st as unknown as { raf: number }).raf); st.setMood(l.mood); st.shade(l.shade ?? 14, ...l.look); const near = (a: [number, number, number], b: [number, number, number]) => a.map((v, i) => b[i] + (v - b[i]) * (l.ideal ? 0.9 : 1)) as [number, number, number]; st.see(near(l.eye, l.look), l.look, { fov: l.fov, low: true, near: 0.1, far: 200 }); const look = q.has('look'); if (look) { document.querySelector('.over')?.remove(); const o = document.createElement('div'); o.className = 'over'; o.style.cssText = 'position:absolute;inset:0;visibility:hidden'; host.append(o); const l2 = document.createElement('div'), sy = document.createElement('div'), pc = document.createElement('div'); pc.style.cssText = 'width:400px;position:absolute;visibility:hidden'; host.append(pc); Object.assign(page, { over: o, law: l2, say: sy, plot: pc }); wipe(); } const kit = new Kit(st), run = l.make(kit, Object.fromEntries(l.ctl.map(c => [c.id, c.value]))), n = Math.round((l.warm ?? 3) * 30), t0 = performance.now(); for (let i = 1; i <= n; i++) { run.tick(1 / 30, i / 30); kit.tick(i / 30, 1 / 30); } const ms = (performance.now() - t0) / n;
+    let src = look ? '' : st.still(720, 450); if (look) { place(st); page.plots.forEach(f => f()); const i = st.snap(720, 450); const c = document.createElement('canvas'); c.width = 720; c.height = 560; const g = c.getContext('2d')!, k = Math.max(720 / host.clientWidth, 450 / host.clientHeight), ox = (720 - host.clientWidth * k) / 2, oy = (450 - host.clientHeight * k) / 2; g.fillStyle = '#fff'; g.fillRect(0, 0, 720, 560); g.drawImage(i, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 20px "Source Sans 3 Variable"'; for (const m of page.marks) { const t = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(m.el.style.transform); if (!t || m.el.hidden || m.el.style.visibility === 'hidden') continue; g.fillStyle = m.el.style.color; g.strokeStyle = '#101113'; g.lineWidth = 3; const x = +t[1] * k + ox, y = +t[2] * k + oy; g.strokeText(m.el.textContent!, x, y); g.fillText(m.el.textContent!, x, y); } g.textAlign = 'left'; const bs = page.over!.querySelectorAll('.bars > div'); bs.forEach((b, j) => { g.fillStyle = '#fff'; g.fillText(b.textContent!, 10, 18 + j * 22); }); g.textAlign = 'center'; g.fillStyle = 'rgba(16,17,19,.7)'; g.fillRect(0, 418, 720, 32); g.fillStyle = '#fff'; g.fillText(page.say?.textContent ?? '', 360, 434); g.fillStyle = '#111'; g.textAlign = 'left'; g.fillText([...(page.law?.children ?? [])].map(p => p.textContent).join('  '), 8, 470, 300); const pl = page.plot!.querySelector('canvas'); if (pl && pl.width) g.drawImage(pl, 310, 452, 400, 106); src = c.toDataURL(); } await put(l.id, src); grid.lastElementChild!.append(` ${ms.toFixed(1)} ms ${run.read?.().map(r => `${r[0].en}: ${r[1]}`).join(', ') ?? ''}`); kit.clear(); st.dispose();
   } catch (e) { grid.append(`${l.id}: ${e}`); console.error(l.id, e); }
   await new Promise(r => setTimeout(r));
 }

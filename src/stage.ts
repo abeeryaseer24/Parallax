@@ -5,7 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-export type Mood = 'day' | 'dusk' | 'night' | 'hall' | 'dark' | 'space';
+export type Mood = 'day' | 'dusk' | 'night' | 'hall' | 'dark' | 'space' | 'board';
 interface Look { top: number; low: number; sun: number; dir: [number, number, number]; power: number; fill: number; env: number; bloom: number; cloud: number; star: number; fog: [number, number] | null; expo: number }
 /** Light and air for each kind of place. */
 const MOODS: Record<Mood, Look> = {
@@ -14,6 +14,7 @@ const MOODS: Record<Mood, Look> = {
   night: { top: 0x070c1c, low: 0x1d2a49, sun: 0xa9c1ff, dir: [0.4, 0.7, 0.5], power: 0.8, fill: 0.25, env: 0.22, bloom: 0.34, cloud: 0.15, star: 1, fog: [50, 220], expo: 1.1 },
   hall: { top: 0x4c535b, low: 0x858c92, sun: 0xfff4e4, dir: [0.35, 0.85, 0.5], power: 1.9, fill: 0.2, env: 0.36, bloom: 0.15, cloud: 0, star: 0, fog: [40, 120], expo: 1 },
   dark: { top: 0x05070b, low: 0x161b24, sun: 0xdfe8ff, dir: [0.3, 0.9, 0.5], power: 0.9, fill: 0.2, env: 0.28, bloom: 0.42, cloud: 0, star: 0, fog: [36, 110], expo: 1.1 },
+  board: { top: 0x101113, low: 0x2b2d31, sun: 0xffffff, dir: [0.35, 0.8, 0.55], power: 2.2, fill: 0.5, env: 0.34, bloom: 0.18, cloud: 0, star: 0, fog: null, expo: 1.05 },
   space: { top: 0x010205, low: 0x03050b, sun: 0xffffff, dir: [0.8, 0.35, 0.5], power: 2.8, fill: 0.06, env: 0.12, bloom: 0.8, cloud: 0, star: 1, fog: null, expo: 1.05 },
 };
 /** One 3D view: renderer, camera, sky, light, glow, orbiting, resizing and clean-up. */
@@ -52,7 +53,8 @@ gl_FragColor = vec4(c, 1.0); }` })); this.dome.frustumCulled = false; this.dome.
   ground(e: { clientX: number; clientY: number }, y = 0) { return this.plane(e, new T.Vector3(0, 1, 0), new T.Vector3(0, y, 0)); }
   hit(e: { clientX: number; clientY: number }, objects: T.Object3D[]) { return this.aim(e).intersectObjects(objects, true)[0]; }
   /** A still of the current view, for the picture index. */
-  still(w: number, hh: number) { const c = document.createElement('canvas'); c.width = w; c.height = hh; const src = this.ren.domElement, k = Math.max(w / src.width, hh / src.height); this.comp.render(0); c.getContext('2d')!.drawImage(src, (w - src.width * k) / 2, (hh - src.height * k) / 2, src.width * k, src.height * k); return c.toDataURL('image/webp', 0.8); }
+  still(w: number, hh: number) { return this.snap(w, hh).toDataURL('image/webp', 0.8); }
+  snap(w: number, hh: number) { const c = document.createElement('canvas'); c.width = w; c.height = hh; const src = this.ren.domElement, k = Math.max(w / src.width, hh / src.height); this.comp.render(0); c.getContext('2d')!.drawImage(src, (w - src.width * k) / 2, (hh - src.height * k) / 2, src.width * k, src.height * k); return c; }
   dispose() { cancelAnimationFrame(this.raf); this.ro.disconnect(); this.controls.dispose(); this.bloom.dispose(); this.comp.dispose(); this.dome.geometry.dispose(); this.dome.material.dispose(); this.room?.dispose(); this.pm.dispose(); this.ren.dispose(); this.ren.domElement.remove(); }
 }
 export const mat = (color: number, rough = 0.7, metal = 0) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal });

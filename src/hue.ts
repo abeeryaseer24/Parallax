@@ -1,0 +1,2 @@
+/** The colour of light of one wavelength in nanometres. */
+export const hue = (l: number): [number, number, number] => { const c = l < 440 ? [(440 - l) / 60, 0, 1] : l < 490 ? [0, (l - 440) / 50, 1] : l < 510 ? [0, 1, (510 - l) / 20] : l < 580 ? [(l - 510) / 70, 1, 0] : l < 645 ? [1, (645 - l) / 65, 0] : [1, 0, 0], f = l < 420 ? 0.35 + 0.65 * Math.max(0, l - 370) / 50 : l > 690 ? 0.4 + 0.6 * Math.max(0, 780 - l) / 90 : 1; return c.map(q => Math.max(0, Math.min(1, q)) * f) as [number, number, number]; };
