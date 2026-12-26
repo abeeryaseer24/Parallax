@@ -2,7 +2,7 @@ import * as T from 'three';
 import { glow } from '../kit';
 import { core, floats, octets } from '../model/core';
 import { glassIndex } from '../model/labmath';
-import { hue } from '../scenes/light';
+import { hue } from '../hue';
 import { mat } from '../stage';
 import { clamp, seeded } from '../ui';
 import { num, pick, range, two, type Lab } from './types';
